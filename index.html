@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 3 – Organik kimyo, oqsillar va uglevodlar</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0d1a0d; color: #e8eaf0; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #0d2a0d 0%, #1a5c1a 100%);
+    padding: 28px 32px 20px;
+    border-bottom: 2px solid #2db87a;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: #5de8a0; letter-spacing: 0.5px; }
+  .header p { font-size: 13px; color: #6ab88a; margin-top: 4px; }
+
+  .stats-bar {
+    display: flex; gap: 16px; padding: 16px 32px;
+    background: #101d10; border-bottom: 1px solid #1a5c1a;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #5de8a0; }
+  .stat-label { font-size: 11px; color: #4a8a6a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .progress-bar-wrap { padding: 12px 32px; background: #101d10; border-bottom: 1px solid #1a5c1a; }
+  .progress-bar { height: 6px; background: #1a5c1a; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #1a7a40, #5de8a0); border-radius: 3px; transition: width 0.4s; }
+  .progress-text { font-size: 12px; color: #4a8a6a; margin-top: 6px; }
+
+  .controls { display: flex; gap: 10px; padding: 14px 32px; background: #0d1a0d; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-primary { background: #1a7a40; color: #fff; }
+  .btn-primary:hover { background: #20904c; }
+  .btn-secondary { background: #0d2e1c; color: #5de8a0; }
+  .btn-secondary:hover { background: #153d24; }
+  .btn-success { background: #1e6fbe; color: #fff; }
+  .btn-success:hover { background: #2580d8; }
+
+  .question-area { padding: 20px 32px; max-width: 860px; }
+
+  .question-card {
+    background: #101d10; border: 1px solid #1a5c1a;
+    border-radius: 12px; padding: 24px; margin-bottom: 18px;
+  }
+  .q-number {
+    font-size: 11px; font-weight: 700; color: #2db87a;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+  }
+  .q-text { font-size: 16px; color: #dce8f8; line-height: 1.55; margin-bottom: 18px; }
+
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 16px; border-radius: 8px;
+    border: 1px solid #1a5c1a; background: #0d1a0d;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .option:hover { border-color: #2db87a; background: #101d10; }
+  .option.selected { border-color: #20904c; background: #0d2e1c; }
+  .option.correct { border-color: #2db87a; background: #0d2e1c; }
+  .option.wrong { border-color: #d84040; background: #2a0f0f; }
+  .option-letter {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: #0d2e1c; color: #5de8a0; font-weight: 700;
+    font-size: 13px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .option.correct .option-letter { background: #0d5c34; color: #5de8a0; }
+  .option.wrong .option-letter { background: #5c1a1a; color: #ff7070; }
+  .option-text { font-size: 14px; color: #c0d8f0; }
+
+  .feedback {
+    margin-top: 14px; padding: 12px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; display: none;
+  }
+  .feedback.correct { background: #0d2e1c; border: 1px solid #2db87a; color: #5de8a0; }
+  .feedback.wrong { background: #2a0f0f; border: 1px solid #d84040; color: #ff8a8a; }
+
+  .nav-buttons { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+
+  .result-screen {
+    display: none; padding: 40px 32px; max-width: 600px;
+  }
+  .result-card {
+    background: #101d10; border: 2px solid #2db87a;
+    border-radius: 16px; padding: 36px; text-align: center;
+  }
+  .result-score { font-size: 56px; font-weight: 800; color: #5de8a0; }
+  .result-label { font-size: 16px; color: #6ab88a; margin-top: 4px; }
+  .result-details { margin-top: 24px; display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .result-item { text-align: center; }
+  .result-item-num { font-size: 28px; font-weight: 700; }
+  .result-item-label { font-size: 12px; color: #4a8a6a; }
+  .green { color: #5de8a0; }
+  .red { color: #ff7070; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 14px;
+    background: #0d2e1c; color: #5de8a0;
+  }
+  .shuffle-note { font-size: 12px; color: #3a6a4a; padding: 0 32px 8px; }
+
+  .category-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+    background: #0d2e1c; color: #2db87a; margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌿 Test 3 — Organik kimyo, oqsillar & uglevodlar</h1>
+  <p>Savollar 201–572 • Reaksiya mexanizmlari, aminokislotalar, fermentlar, monosakaridlar</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num" id="s-total">150</div><div class="stat-label">Jami savol</div></div>
+  <div class="stat"><div class="stat-num" id="s-current">0</div><div class="stat-label">Bajarildi</div></div>
+  <div class="stat"><div class="stat-num green" id="s-correct">0</div><div class="stat-label">To'g'ri</div></div>
+  <div class="stat"><div class="stat-num red" id="s-wrong">0</div><div class="stat-label">Xato</div></div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  <div class="progress-text" id="prog-text">0 / 150 savol bajarildi</div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" onclick="startQuiz()">▶ Testni boshlash</button>
+  <button class="btn btn-secondary" onclick="shuffleAndStart()">🔀 Aralashtirish</button>
+  <button class="btn btn-success" onclick="restartQuiz()">↺ Qayta boshlash</button>
+</div>
+<div class="shuffle-note" id="snote"></div>
+
+<div class="question-area" id="qarea" style="display:none">
+  <div class="question-card">
+    <div class="q-number" id="qnum">Savol 1 / 150</div>
+    <div class="q-text" id="qtext"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()" style="display:none">← Oldingi</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextQ()" style="display:none">Keyingi →</button>
+    <button class="btn btn-success" id="finishBtn" onclick="showResults()" style="display:none">✔ Natijani ko'rish</button>
+  </div>
+</div>
+
+<div class="result-screen" id="rscreen">
+  <div class="result-card">
+    <div class="badge">Natija</div>
+    <div class="result-score" id="rscore">0%</div>
+    <div class="result-label" id="rlabel">Natijangiz</div>
+    <div class="result-details">
+      <div class="result-item"><div class="result-item-num green" id="rcorrect">0</div><div class="result-item-label">To'g'ri</div></div>
+      <div class="result-item"><div class="result-item-num red" id="rwrong">0</div><div class="result-item-label">Xato</div></div>
+      <div class="result-item"><div class="result-item-num" id="rskipped" style="color:#6ab88a">0</div><div class="result-item-label">Qoldirilgan</div></div>
+    </div>
+    <div style="margin-top:24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="restartQuiz()">↺ Qayta boshlash</button>
+      <button class="btn btn-secondary" onclick="shuffleAndStart()">🔀 Aralashtirish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const allQuestions = [
+  {q:"Alkenlar uchun xarakterli reaksiya:", a:["Elektrofil birikish","Radikal o'rin olish","Nukleofilik birikish","Eliminatsiya"], c:0},
+  {q:"Alkenlarda elektrofil birikish reaksiyasi nimaga bog'liq:", a:["Alken tuzilishiga","Katalizatorga","Haroratga","Bosimga"], c:0},
+  {q:"Benzolni nitrollash qaysi reaksiya turiga kiradi:", a:["Elektrofil o'rin olish","Nukleofilik o'rin olish","Radikal birikish","Eliminatsiya"], c:0},
+  {q:"Alkenlardan galogenlarni birikish reaksiyasi tezligi asosan bog'liq:", a:["Alken tuzilishiga","Galogen tabiatiga","Haroratga","Erituvchiga"], c:0},
+  {q:"Alken molekulasiga musbat induktiv effektga ega bo'lgan o'rinbosarlar kiritilsa reaksiya tezligi:", a:["Oshiradi","Pasaytiradi","O'zgartirmaydi","Avval oshirib keyin pasaytiradi"], c:0},
+  {q:"Fenolni sulfolash reaksiyasi qaysi mexanizm bo'yicha boradi:", a:["Elektrofil o'rin olish mexanizmi","Nukleofilik o'rin olish","Radikal birikish","Eliminatsiya"], c:0},
+  {q:"Etilenni bromlash reaksiyasi qaysi mexanizm bo'yicha boradi:", a:["Elektrofil birikish","Radikal birikish","Nukleofilik birikish","Eliminatsiya"], c:0},
+  {q:"Alkanlar uchun xarakterli reaksiya:", a:["Radikal o'rin olish","Elektrofil birikish","Nukleofilik birikish","Eliminatsiya"], c:0},
+  {q:"Aromatik uglevodorodlarga xarakterli reaksiya:", a:["Elektrofil o'rin olish reaksiyasi","Nukleofilik birikish","Radikal birikish","Eliminatsiya"], c:0},
+  {q:"Avtooksidlanish reaksiyasi deb aytiladi:", a:["Havo kislorodining bilan oksidlanishi","Suv ta'sirida oksidlanish","Kislota ta'sirida oksidlanish","Ishqor ta'sirida oksidlanish"], c:0},
+  {q:"Alken molekulasiga manfiy induktiv effektga ega bo'lgan o'rinbosarlar kiritilsa reaksiya tezligi ta'siri:", a:["Pasaytiradi","Oshiradi","O'zgartirmaydi","Ikki barobarga oshiradi"], c:0},
+  {q:"Diyen uglevodorodlardan qaysi biri yuqori termodinamik turg'unlikka ega:", a:["Ta'sirlangan","Ajratilgan","Kumulyatsiyalangan","Tsiklik"], c:0},
+  {q:"Pirrolning sulfolanish reaksiyasi:", a:["Elektrofil o'rin olish","Nukleofilik o'rin olish","Radikal birikish","Eliminatsiya"], c:0},
+  {q:"Piridinni nitrollash reaksiyasi qaysi turga qarashli:", a:["Elektrofil o'rin olish","Nukleofilik o'rin olish","Radikal birikish","Tsiklik qo'shilish"], c:0},
+  {q:"Toluolning benzolga nisbatan past zaharchanligi nimaga bog'liq:", a:["Metil guruhining oson oksidlanishiga","Metil guruhining yo'qligi","Benzol halqasining buzilishiga","Metil guruhining elektrdon o'tkazmasligiga"], c:0},
+  {q:"Qanday reaksiyaga atsetallash deb aytiladi:", a:["Aldegid + spirt","Kislota + spirt","Kislota + amin","Aldegid + amin"], c:0},
+  {q:"Mezomer effekt:", a:["Pi bog'lanish orqali o'rinbosarlarning elektron ta'sirini o'tkazish","Sigma bog'lanish orqali elektron ta'sir","Yadro ta'sirining o'tkazilishi","Atom orbitallarining aralashishi"], c:0},
+  {q:"Qaysi guruh yumshoq muhitda oksidlanadi?", a:["Aldegid guruh","Karboksil guruh","Amino guruh","Gidroksil guruh"], c:0},
+  {q:"O'rinbosarlarning manfiy induktiv effekt namoyon etishi:", a:["Sigma bog'lanish orqali elektron zichlikning tortilishi","Pi bog'lanish orqali elektron tortilish","Mezomer effekt","Rezonans effekti"], c:0},
+  {q:"Induktiv samara – bu:", a:["Elektron zichlikni σ-bog'lar bo'yicha qayta taqsimlanishi","Pi bog'lar orqali elektron taqsimlanishi","Giperkonyugatsiya","Aromatik rezonans"], c:0},
+  {q:"Donor-akseptor bog'lanishda donor orbitalida:", a:["Juftlashmagan elektroni bor","Juftlashgan elektroni bor","Elektroni yo'q","Bitta elektron bor"], c:0},
+  {q:"Anilindagi aminoguruhning xili va belgisi:", a:["+M–I","-M+I","+M+I","-M-I"], c:0},
+  {q:"Nitrometandagi nitroguruhning elektron effektini xili va belgisi:", a:["–M–I","+M–I","-M+I","+M+I"], c:0},
+  {q:"Fenolning oksiguruhiga ta'alluqli elektron effektini xili va belgisi:", a:["–I–M (yoki –I+M)","–I–M","–I+M","+I+M"], c:0},
+  {q:"Ilk bor formaldegiddan sintezlangan monosaxarid:", a:["Glyukoza","Fruktoza","Galaktoza","Riboza"], c:0},
+  {q:"Benzolning nitrolanishi mexanizimi:", a:["Elektrofil o'rin olish","Nukleofilik o'rin olish","Radikal birikish","Eliminatsiya"], c:0},
+  {q:"Qaytarilish jarayonida kuzatiladigan o'zgarishlar:", a:["Vodorod atomini biriktirish","Kislorod atomini biriktirish","Elektron yo'qotish","Proton yo'qotish"], c:0},
+  {q:"Elektronlar juftiga ega bo'lgan reagent zarracha – bu:", a:["Nukleofil","Elektrofil","Radikal","Ion"], c:0},
+  {q:"Ta'sirlanish hodisasi – bu:", a:["Molekulada bog'lar va zaryadlarni teng taqsimlanishi","Elektronlarning o'tishi","Bog'larning uzilishi","Ionlanish"], c:0},
+  {q:"Toluolga xlor ta'sir ettirilganda xalkaning qaysi holatiga reaksiya ketadi?", a:["Orto va para","Meta","Faqat orto","Faqat para"], c:0},
+  {q:"Benzoy kislotaga nitrat kislota ta'sir ettirilganda xalkaning qaysi holatiga reaksiya ketadi?", a:["Meta","Orto va para","Faqat orto","Faqat para"], c:0},
+  {q:"Birinchi tur o'rin bosar:", a:["Metil guruh","Karboksil guruh","Nitro guruh","Sulfat guruh"], c:0},
+  {q:"Benzol halqasida birinchi tur o'rin bosar halqaning qaysi holatiga reaktsiyani yo'naltiradi:", a:["Orto va para","Meta","Faqat orto","Faqat para"], c:0},
+  {q:"Benzol halqasida ikkinchi tur o'rin bosar halqaning qaysi holatiga reaktsiyani yo'naltiradi:", a:["Meta","Orto va para","Faqat orto","Faqat para"], c:0},
+  {q:"Karboksil guruh qaysi tur o'rin bosar:", a:["Ikkinchi tur","Birinchi tur","Uchinchi tur","Neytr tur"], c:0},
+  {q:"Amino guruh qaysi tur o'rin bosar:", a:["Birinchi tur","Ikkinchi tur","Uchinchi tur","Neytral"], c:0},
+  {q:"Qaysi reaksiya yordamida suyuq moy qattiq yog'ga o'tkaziladi?", a:["Gidrogenlash","Eterifikatsiya","Gidroliz","Oksidlanish"], c:0},
+  {q:"Qanday reaksiya orqali murakkab efirlar olinadi?", a:["Eterifikatsiya","Gidroliz","Gidrogenlash","Oksidlanish"], c:0},
+  {q:"Substrat — bu:", a:["Reaksiya jarayonida o'zgarishga uchrab yangi modda hosil qiladi","Substratga ta'sir etib reaksiyani boshlab beruvchi zarracha","Reaksiyani tezlashtiruvchi modda","Reaksiyada o'zgarmaydi"], c:0},
+  {q:"Reagent — bu:", a:["Substratga ta'sir etib reaksiyani boshlab beruvchi zarracha","Reaksiya jarayonida o'zgarishga uchrab yangi modda hosil qiladi","Reaksiyani tezlashtiruvchi modda","Reaksiyada o'zgarmaydi"], c:0},
+  {q:"Xlor molekulasida bog' gomolitik uzilsa:", a:["Radikal hosil bo'ladi","Ion hosil bo'ladi","Elektron o'tadi","Proton ajraladi"], c:0},
+  {q:"Aldegid bilan spirtning o'zaro ta'sirlanishiga qanday reaksiya deyiladi:", a:["Asetallanish","Eterifikatsiya","Gidroliz","Oksidlanish"], c:0},
+  {q:"Organik kislotalar bilan spirtlarning o'zaro reaksiyasiga aytiladi:", a:["Eterifikatsiyalanish","Asetallanish","Gidroliz","Oksidlanish"], c:0},
+  {q:"To'liq oksidlanmagan uglevodorodlarning mahsuloti birlamchi uglerod atomlari:", a:["Aldegid","Keton","Kislota","Spirt"], c:0},
+  {q:"To'liq oksidlanmagan uglerodning ikkilamchi uglerod atomi:", a:["Keton","Aldegid","Kislota","Spirt"], c:0},
+  {q:"Sut kislotasini sistematik nomenklatura bo'yicha nomlang:", a:["2-gidroksipropan kislota","3-gidroksipropan kislota","2-oksipropan kislota","1-gidroksipropan kislota"], c:0},
+  {q:"Pirouzum kislota organik bog'lanishning qaysi sinfiga mansub:", a:["Ketokislota","Oksikislota","Aminokislota","Karboksil kislota"], c:0},
+  {q:"Etanol qaysi organik birikmalar sinfiga mansub:", a:["Spirt","Efir","Aldegid","Keton"], c:0},
+  {q:"Nomenklatura bo'yicha nomlang: HOOC-CH₂-CO-CH₂-COOH:", a:["3-oksopentandi kislota","3-ketopentandioik kislota","2-ketopentandi kislota","4-oksopentandi kislota"], c:0},
+  {q:"Sirka kislotasiga xlor atomining kiritilishi kislotalilikka qanday ta'sir etadi:", a:["Oshiradi","Pasaytiradi","Ta'sir qilmaydi","Avval oshirib keyin pasaytiradi"], c:0},
+  {q:"Qaysi mahsulot 1-lamchi atsitilenga suv birikishidan hosil bo'ladi:", a:["Aldegid","Keton","Spirt","Efir"], c:0},
+  {q:"Qaysi mahsulot 2-lamchi atsitilenga suv birikishidan hosil bo'ladi:", a:["Keton","Aldegid","Spirt","Efir"], c:0},
+  {q:"GAMK nima?", a:["Gamma aminomoy kislota","Gamma oksimoy kislota","Gamma aminobutir kislota","Gidroksiaminokislota"], c:0},
+  {q:"GOMK nima?", a:["Gamma oksimoy kislota","Gamma aminomoy kislota","Gamma oksiaminokislota","Gidroaminokislota"], c:0},
+  {q:"Geterofunksional birikmalar qatoriga kirmaydigan modda:", a:["Diketon","Aminospirt","Oksikislota","Aminokislota"], c:0},
+  {q:"Geterofunksional birikmalarning turini ko'rsating:", a:["Aminospirtlar","Diketonlar","Disulfidlar","Glyukozidlar"], c:0},
+  {q:"Fumar kislotaning zaharli izomeri:", a:["Malein kislota","Olma kislota","Sut kislota","Pirouzum kislota"], c:0},
+  {q:"Sut kislotaning tuzilishini aks ettiruvchi javobni ko'rsating:", a:["Uchta uglerod atomiga ega","Beshta uglerod atomiga ega","Oltita uglerod atomiga ega","Ikkita uglerod atomiga ega"], c:0},
+  {q:"To'yinmagan ikki asosli kislotaning ikki izomeri:", a:["Fumar kislota, Malein kislota","Olma kislota, Limon kislota","Sut kislota, Pirouzum kislota","Uzum kislota, Tartrat"], c:0},
+  {q:"To'yinmagan ikki asosli kislotaning metabolit izomeri:", a:["Fumar kislota","Malein kislota","Olma kislota","Sut kislota"], c:0},
+  {q:"Xiral markazga ega metabolit (1):", a:["Sut kislota","Fumar kislota","Malein kislota","Pirouzum kislota"], c:0},
+  {q:"Xiral markazga ega metabolit (2):", a:["Limon kislota","Fumar kislota","Malein kislota","Pirouzum kislota"], c:0},
+  {q:"Xiral markazga ega metabolit (3):", a:["Olma kislota","Sut kislota","Limon kislota","Sut va limon kislota"], c:0},
+  {q:"Qaysi izomer biologik faol (sut kislota):", a:["D-sut kislota","L-sut kislota","Rac-sut kislota","Meso-sut kislota"], c:0},
+  {q:"Qaysi izomer biologik faol (olma kislota):", a:["L-olma kislota","D-olma kislota","Rac-olma kislota","Meso-olma kislota"], c:0},
+  {q:"Qaysi izomer biologik faol (aminokislota):", a:["L-aminokislota","D-aminokislota","Rac-aminokislota","Meso-aminokislota"], c:0},
+  {q:"Aminokislotalarning dekarboksillanish reaksiya mahsuloti:", a:["Biogen aminlar","To'yinmagan karbon kislotalar","CO₂","NH₃"], c:0},
+  {q:"Aminokislotalarning dezaminlanish reaksiya mahsuloti:", a:["To'yinmagan karbon kislotalar","Biogen aminlar","CO₂","NH₃"], c:0},
+  {q:"Ko'p atomli al'degido spirt:", a:["Glyukoza","Fruktoza","Galaktoza","Riboza"], c:0},
+  {q:"Ko'p atomli keto spirt:", a:["Fruktoza","Glyukoza","Galaktoza","Riboza"], c:0},
+  {q:"Tarkibida okso va gidroksil guruh tutgan birikma:", a:["Fruktoza","Glyukoza","Sut kislota","Uzum kislota"], c:0},
+  {q:"Tarkibida karboksil va gidroksil guruh tutgan birikma:", a:["Uzum kislota","Fruktoza","Glyukoza","Pirouzum kislota"], c:0},
+  {q:"Tarkibida karbonil va gidroksil guruh tutgan birikma:", a:["Glyukoza","Fruktoza","Uzum kislota","Sut kislota"], c:0},
+  {q:"Tarkibida amino va gidroksil guruh tutgan birikma:", a:["Kolamin","Serin","Treonin","Tirozin"], c:0},
+  {q:"Tarkibida okso va karboksil guruh tutgan birikma:", a:["Pirouzum kislota","Sut kislota","Uzum kislota","Olma kislota"], c:0},
+  {q:"Sut kislotasining oksidlanish mahsuloti:", a:["Pirouzum kislota","Olma kislota","Uzum kislota","Limon kislota"], c:0},
+  {q:"Vino kislotasining kaliy-natriyli tuzining kristallgidrati qanday nom bilan ataladi?", a:["Signet tuzi","Ramal tuzi","Vino tuzi","Kaliy tartrat"], c:0},
+  {q:"Feling suyuqligidan qaysi moddalarni aniqlashda foydalaniladi?", a:["Aldegidlar va qand moddalarni","Kislotalarni","Aminokislotalarni","Oqsillarni"], c:0},
+  {q:"A.A.Shmuk tomonidan tamaki barglaridan sintez qilib olingan kislotani toping:", a:["Limon kislota","Olma kislota","Vino kislota","Sut kislota"], c:0},
+  {q:"Vino kislotasi tibbiyotda qanday maqsadlarda ishlatiladi?", a:["Surgi dori va antizaxar maqsadlarda","Antibiotik sifatida","Vitamini sifatida","Narkoz sifatida"], c:0},
+  {q:"Glyukozaning kislotali bijgishi natijasida qanday kislota hosil bo'ladi?", a:["Sut kislota","Limon kislota","Olma kislota","Sirka kislota"], c:0},
+  {q:"Salitsil kislotasini xalqaro nomenklaturaida nomlang:", a:["2-oksibenzoy kislota","2-aminobenzoy kislota","2-nitrobenzoy kislota","3-oksibenzoy kislota"], c:0},
+  {q:"Aspirin sintezida ishtirok etuvchi dastlabki moddalarni belgilang:", a:["Salitsil kislota va sirka angidrid","Fenol va sirka kislota","Benzol va salitsil kislota","Fenol va HCl"], c:0},
+  {q:"Aspiringa sifat reaksiyada qaysi reagentdan foydalaniladi?", a:["Temir(III)-xlorid","Fenolftalein","Metiloranj","Kaliy permanganat"], c:0},
+  {q:"Paraamino salitsil kislotasi tibbiyotda qaysi kasalliklarni davolashda ishlatiladi?", a:["Sil kasalligi","Revmatizm","Ichak kasalliklari","Oshqozon yarasi"], c:0},
+  {q:"Aspirinni gidrolizidan qanday mahsulotlar hosil bo'ladi?", a:["Sirka kislota va salitsil kislota","Fenol va CO₂","Benzoy kislota va sirka kislota","Salol va suv"], c:0},
+  {q:"Salitsil kislota temir (III) xlorid ta'sirida qanday rangga kiradi?", a:["Binafsha","Sariq","Ko'k","Qizil"], c:0},
+  {q:"Fenil salitsilat tibbiyotda qanday kasalliklarni davolashda ishlatiladi?", a:["Ichak kasalliklari","Revmatizm","Sil kasalligi","Yurak kasalliklari"], c:0},
+  {q:"Besh a'zoli mono geteroatomli geteroxalkali birikma:", a:["Furan","Piridin","Pirimidina","Purin"], c:0},
+  {q:"Besh a'zoli digeteroatomli geteroxalkali birikma:", a:["Oksazol","Imidazol","Furan","Pirrol"], c:0},
+  {q:"Pirrolga berilgan to'g'ri ta'rifni ko'rsating:", a:["Besh a'zoli, monogeteroatomli geteroxalkali birikma","Olti a'zoli, monogeteroatomli birikma","Besh a'zoli, digeteroatomli birikma","To'rt a'zoli birikma"], c:0},
+  {q:"Kondensirlangan geteroxalkali birikma:", a:["Purin","Piridin","Pirrol","Furan"], c:0},
+  {q:"Indolning tuzilishini aks ettiruvchi javobni ko'rsating:", a:["Benzol va pirroldan kondensirlangan sistema","Faqat pirrol","Benzol va furan kondensirlangan sistema","Olti a'zoli halqa"], c:0},
+  {q:"Pirazol xosilasini ko'rsating:", a:["Amidopirin","Antipirin","Analgin","Kofein"], c:0},
+  {q:"Pirimidinning 3 ta gidroksi- va aminoxosilalari:", a:["Uratsil, timin, sitozin","Adenin, guanin, tsitozin","Gipoksantin, ksantin, adenin","Purin, pirimidin, pirazin"], c:0},
+  {q:"Besh a'zoli mono geteroatomli geteroxalkali birikma (pirrol):", a:["Pirrol","Piridin","Pirimidina","Purin"], c:0},
+  {q:"Kondensirlangan geteroxalkali birikma (gipoksantin):", a:["Gipoksantin","Pirrol","Furan","Tiofen"], c:0},
+  {q:"Gem tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Pirrol","Piridin","Furan","Tiofen"], c:0},
+  {q:"Vitamin B₁₂ tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Pirrol","Piridin","Furan","Tiofen"], c:0},
+  {q:"Indol tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Benzol va pirrol","Benzol va piridin","Furan va benzol","Tiofen va benzol"], c:0},
+  {q:"Nikotin kislota tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Piridin","Pirrol","Furan","Tiofen"], c:0},
+  {q:"Sariq kasallikda qonda miqdori ko'payuvchi bilirubin tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Pirrol","Piridin","Furan","Imidazol"], c:0},
+  {q:"Anal'gin tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Imidazol","Pirrol","Furan","Tiofen"], c:0},
+  {q:"Pensilinlar tarkibidagi geteroxalkali birikmani ko'rsating:", a:["Tiozol","Imidazol","Pirrol","Furan"], c:0},
+  {q:"Pirrol qanday geteroatom tutadi:", a:["Azot","Kislorod","Oltingugurt","Fosfor"], c:0},
+  {q:"Furan qanday geteroatom tutadi:", a:["Kislorod","Azot","Oltingugurt","Fosfor"], c:0},
+  {q:"Tiofen qanday geteroatom tutadi:", a:["Oltingugurt","Azot","Kislorod","Fosfor"], c:0},
+  {q:"Piridin qanday geteroatom tutadi:", a:["Azot","Kislorod","Oltingugurt","Fosfor"], c:0},
+  {q:"Tiozol qanday geteroatom tutadi:", a:["Azot, Oltingugurt","Faqat azot","Faqat oltingugurt","Azot, Kislorod"], c:0},
+  {q:"Alfa-aminokislotalarda fazoviy izomeriya xosmi?", a:["Glisindan tashqari ha","Yo'q","Barcha aminokislotalarda ha","Faqat asosli aminokislotalarda"], c:0},
+  {q:"Alfa-aminokislotalarda xirallik mavjudmi?", a:["Glisindan tashqari ha","Yo'q","Barcha aminokislotalarda","Faqat kislotali aminokislotalarda"], c:0},
+  {q:"Xiral C atomi yo'q alfa-aminokislotani ko'rsating:", a:["Glitsin","Alanin","Valin","Serin"], c:0},
+  {q:"Alfa-aminokislotani ko'rsating:", a:["1-amino etan kislota","2-amino propion kislota","3-amino pentan kislota","4-amino geksanoik kislota"], c:0},
+  {q:"Beta-aminokislotani ko'rsating:", a:["2-amino propion kislota","1-amino etan kislota","3-amino pentan kislota","4-amino geksanoik kislota"], c:0},
+  {q:"Gamma-aminokislotani ko'rsating:", a:["3-amino pentan kislota","1-amino etan kislota","2-amino propion kislota","4-amino geksanoik kislota"], c:0},
+  {q:"Kislotali alfa-aminokislotani ko'rsating:", a:["Aspargin kislota","Lizin","Arginin","Valin"], c:0},
+  {q:"Asosli alfa-aminokislotani ko'rsating:", a:["Lizin","Aspargin kislota","Valin","Alanin"], c:0},
+  {q:"OH guruh saqlovchi alfa-aminokislotani ko'rsating:", a:["Prolin","Serin","Sistein","Gistidin"], c:0},
+  {q:"Oltingugurt saqlovchi alfa-aminokislotani ko'rsating:", a:["Sistein","Prolin","Gistidin","Triptofan"], c:0},
+  {q:"Geteroxalqa saqlovchi alfa-aminokislotani ko'rsating:", a:["Gistidin","Sistein","Prolin","Metionin"], c:0},
+  {q:"Aromatik xalqa saqlovchi alfa-aminokislotani ko'rsating:", a:["Fenilalanin","Gistidin","Sistein","Prolin"], c:0},
+  {q:"Alfa-aminokislotalarning karboksil guruhi bo'yicha boradigan reaksiyasini ko'rsating:", a:["Galogenangidridlar hosil qilish","N-atsil xosilalarni berish","Deaminlanish","Dekarboksillanish"], c:0},
+  {q:"Dekarboksillanib biogen amin hosil qilmaydigan birikma:", a:["Prolin","Gistidin","Tirozin","Triptofan"], c:0},
+  {q:"Dekarboksillanib biogen amin hosil qiluvchi birikmani ko'rsating:", a:["Gistidin","Prolin","Valin","Alanin"], c:0},
+  {q:"Oqsil nima?", a:["Polipeptid","Oligopeptid","Dipeptid","Monosaxarid"], c:0},
+  {q:"Peptid nima?", a:["Kichik massali polipeptid","Yirik polipeptid","Monosaxarid","Lipid"], c:0},
+  {q:"Polipeptid zanjir nima?", a:["Alfa-aminokislotalar ketma-ketligi","Monosaxaridlar ketma-ketligi","Yog' kislotalari ketma-ketligi","Nukleotidlar ketma-ketligi"], c:0},
+  {q:"Oqsillarning yana bir nomi?", a:["Proteinlar","Lipidlar","Uglevotlar","Nukleotidlar"], c:0},
+  {q:"Dipeptidda nechta peptid bog' bo'ladi?", a:["Bitta","Ikkita","Uchta","To'rtta"], c:0},
+  {q:"Tripeptidda nechta peptid bog' bo'ladi?", a:["Ikkita","Bitta","Uchta","To'rtta"], c:0},
+  {q:"Dipeptidda nechta alfa-aminokislota bo'ladi?", a:["Ikkita","Bitta","Uchta","To'rtta"], c:0},
+  {q:"Oqsillarning birlamchi tuzilishi nima?", a:["Alfa-aminokislotalar ketma-ketligi","Alfa spiral","Globulyar tuzilish","To'rtlamchi tuzilish"], c:0},
+  {q:"Oqsillarning ikkilamchi tuzilishi qanday ko'rinishda bo'ladi?", a:["Alfa spiral","Birlamchi ketma-ketlik","Globulyar forma","To'rtlamchi tuzilish"], c:0},
+  {q:"Oqsillarning uchlamchi tuzilishiga sabab bo'luvchi omil?", a:["Polipeptid zanjirning qayta spirallanishi","Peptid bog'lar","Vander-Vals kuchlari","Kovalent bog'lar"], c:0},
+  {q:"Oddiy oqsillarning gidrolizlanish mahsuloti:", a:["Aminokislotalar","Monosaxaridlar","Yog' kislotalari","Nukleotidlar"], c:0},
+  {q:"Oqsillarni dializ qilishdan maqsad — ularni:", a:["Ionlardan tozalash","To'g'ridan-to'g'ri tozalash","Gidrolizlash","Denaturatsiyalash"], c:0},
+  {q:"Biopolimerlar qatoriga kiruvchi birikmani ko'rsating:", a:["Oqsillar va peptidlar","Yog'lar","Karbonsulfid","Glitserin"], c:0},
+  {q:"Gormonlarning kimyoviy tabiatini ko'rsating:", a:["Peptid va oqsil tabiatiga ega","Faqat lipid tabiatiga ega","Faqat uglevod tabiatiga ega","Nuklein kislota tabiatiga ega"], c:0},
+  {q:"Denaturatsiya xodisasini to'g'ri tushintiruvchi javobni ko'rsating:", a:["Denaturatsiyada oqsilning birlamchi qurilishi saqlanib qoladi","Birlamchi tuzilish buziladi","Barcha tuzilishlar buziladi","Peptid bog'lar uziladi"], c:0},
+  {q:"Byuret reaksiyasi qaysi bog'larga ta'sir qiladi?", a:["Peptid","Disulfid","Vodorod","Ion"], c:0},
+  {q:"Ksantoprotein reaksiya qanday oqsillarga xos?", a:["Aromatik xalqa tutuvchi oqsillarga","S tutuvchi oqsillarga","Barcha oqsillarga","Faqat fibrillyar oqsillarga"], c:0},
+  {q:"Globulyar oqsillar qanday oqsillar?", a:["To'rtlamchi tuzilishining shakli yumaloq","Cho'zinchoq shakliga ega","Suvda erimaydigan","Fibrillyar shakliga ega"], c:0},
+  {q:"Fermentlar faolligiga ta'sir qiluvchi omillar:", a:["Harorat, pH","Faqat harorat","Faqat pH","Bosim"], c:0},
+  {q:"Uglevod so'zining lug'aviy ma'nosi:", a:["Uglerod va suv","Uglerod va kislorod","Karbon va hidrogen","Uglerod va vodorod"], c:0},
+  {q:"Monosaxarid nima?", a:["Gidrolizlanmaydigan uglevod","Gidrolizlanganda 2 ta monosaxarid beradi","Gidrolizlanganda 3 ta monosaxarid beradi","Polimer uglevod"], c:0},
+  {q:"Uglevodlarning tabiiy manba'i:", a:["Fotosintez","Kimyoviy sintez","Fermentatsiya","Aminlanish"], c:0},
+  {q:"Fotosintezda qaysi xom ashyolar ishlatiladi:", a:["Karbonat angidrid va suv","Kislorod va vodorod","Azot va suv","Ammiak va CO₂"], c:0},
+  {q:"Fotosintez qayerda sodir bo'ladi?", a:["O'simliklar yashil tanachalarida","Hayvonlarning jigarida","Dengizda","Tuproqda"], c:0},
+  {q:"Monosaxaridni funktsional guruh tabiatiga ko'ra sinflashda qanday turlarga bo'linadi?", a:["Al'doza va ketozalar","Trioza va tetroza","Pentoza va geksoza","Monosaxarid va disaxarid"], c:0},
+  {q:"Al'dozalar kimyoviy tabiatiga ko'ra qanday moddalar?", a:["Poligidroksial'degidlar","Poligidroksiketonlar","Aminospirtlar","Karboksil kislotalar"], c:0},
+  {q:"Ketozalar kimyoviy tabiatiga ko'ra qanday moddalar?", a:["Poligidroksiketonlar","Poligidroksial'degidlar","Aminospirtlar","Karboksil kislotalar"], c:0},
+  {q:"D-glyukoza monosaxaridlarning qaysi sinfiga mansub?", a:["Geksoza","Pentoza","Tetroza","Trioza"], c:0},
+  {q:"D-riboza monosaxaridlarning qaysi sinfiga mansub?", a:["Pentoza","Geksoza","Tetroza","Trioza"], c:0},
+  {q:"Monosaxaridlarda fazoviy izomeriyaning qaysi eng axamiyatli turi uchraydi (1)?", a:["Konformasion","Konfiguratsion","Sis-trans","Tautomeriya"], c:0},
+  {q:"Monosaxaridlarda fazoviy izomeriyaning qaysi eng axamiyatli turi uchraydi (2)?", a:["Konfiguratsion","Konformasion","Sis-trans","Optik"], c:0},
+  {q:"Monosaxaridlarda konfiguratsion izomeriyaning qaysi turi mavjud?", a:["D- va L-izomeriya","Sis-trans izomeriya","α va β anomeria","Konformasion izomeriya"], c:0},
+  {q:"Uglevodlarda xiral markaz bormi?", a:["Bor","Yo'q","Ba'zida bor","Faqat disaxaridlarda"], c:0},
+  {q:"Geksozalarda nechta xiral markaz bo'ladi?", a:["4 ta","3 ta","2 ta","1 ta"], c:0},
+  {q:"Pentozalarda nechta xiral markaz bo'ladi?", a:["3 ta","4 ta","2 ta","1 ta"], c:0},
+  {q:"Disaxarid nima?", a:["Gidrolizlanganda 2 ta monosaxarid hosil qiladi","Gidrolizlanmaydigan uglevod","Gidrolizlanganda 3 ta monosaxarid beradi","Polimer uglevod"], c:0},
+  {q:"Tarkibida fruktoza tutuvchi disaxaridni ko'rsating:", a:["Saxaroza","Maltoza","Laktoza","Sellobioza"], c:0},
+  {q:"Tabiatda eng ko'p tarqalgan disaxaridni ko'rsating:", a:["Maltoza","Saxaroza","Laktoza","Sellobioza"], c:0},
+  {q:"Gidrolizlanganda bir molekula glyukoza va bir molekula galaktoza hosil qiladigan disaxaridni ko'rsating:", a:["Laktoza","Saxaroza","Maltoza","Sellobioza"], c:0},
+  {q:"Gidrolizlanishda ikki molekula glyukoza hosil qiladigan disaxaridni ko'rsating:", a:["Maltoza","Saxaroza","Laktoza","Sellobioza"], c:0},
+  {q:"Kraxmalning ta'rifi to'g'ri keltirilgan javobni ko'rsating:", a:["Alfa-D-glyukopiranozalar ketme-ketligi","Beta-D-glyukopiranozalar ketme-ketligi","Alfa-D-galaktopiranozalar ketme-ketligi","Beta-D-fruktofuranozalar ketme-ketligi"], c:0},
+  {q:"Maltozada monosaxaridlar orasida quyidagi bog' mavjud:", a:["Alfa-1,4-Glikozid bog'","Beta-1,4-Glikozid bog'","Alfa-1,2-Glikozid bog'","Beta-1,2-Glikozid bog'"], c:0},
+  {q:"Sellobiozada monosaxaridlar orasida quyidagi bog' mavjud:", a:["Beta-1,4-Glikozid bog'","Alfa-1,4-Glikozid bog'","Alfa-1,2-Glikozid bog'","Beta-1,2-Glikozid bog'"], c:0},
+  {q:"Saxarozada monosaxaridlar orasida quyidagi bog' mavjud:", a:["Alfa-1,2-Glikozid bog'","Alfa-1,4-Glikozid bog'","Beta-1,4-Glikozid bog'","Beta-1,6-Glikozid bog'"], c:0},
+  {q:"Sellyulozada monosaxaridlar orasida quyidagi bog' mavjud:", a:["Beta-1,4-Glikozid bog'","Alfa-1,4-Glikozid bog'","Alfa-1,2-Glikozid bog'","Beta-1,2-Glikozid bog'"], c:0},
+  {q:"Gomopolisaxarid nima?", a:["Bir xil monosaxaridlardan tuzilgan","Har xil monosaxaridlardan tuzilgan","Faqat glyukozadan tuzilgan","Faqat fruktoza tutuvchi"], c:0},
+  {q:"Geteropolisaxarid nima?", a:["Har xil monosaxaridlardan tuzilgan","Bir xil monosaxaridlardan tuzilgan","Faqat glyukozadan","Faqat galaktozadan"], c:0},
+  {q:"Tabiatda eng keng tarqalgan uglevodni ko'rsating:", a:["Glyukoza","Fruktoza","Saxaroza","Laktoza"], c:0},
+  {q:"Qaytaruvchi disaxaridni ko'rsating:", a:["Maltoza","Saxaroza","Laktoza","Sellobioza"], c:0},
+  {q:"Qaytaruvchi xossa yo'q disaxaridni ko'rsating:", a:["Saxaroza","Maltoza","Laktoza","Sellobioza"], c:0},
+  {q:"Quyidagi birikmalardan gomopolisaxaridni ko'rsating:", a:["Sellyuloza","Gepallin","Xittin","Gialuronik kislota"], c:0},
+  {q:"Monosaxaridlarning fizik xossasini ko'rsating:", a:["Shirin mazaga ega moddalar","Achchiq mazaga ega","Rangli moddalar","Suvda erimaydigan"], c:0},
+  {q:"Oqsillar, uglevodlar sintezini amalga oshiruvchi fermentlar:", a:["Ligazalar","Gidrolazalar","Transferazalar","Reduktazalar"], c:0},
+  {q:"Funksional guruhlarni tashuvchi fermentlar:", a:["Transferazalar","Ligazalar","Gidrolazalar","Oksigenazalar"], c:0},
+  {q:"Qaytarilish reaksiyalarini amalga oshiruvchi fermentlar:", a:["Reduktazalar","Oksigenazalar","Transferazalar","Ligazalar"], c:0},
+  {q:"Oksidlanish reaksiyalarini amalga oshiruvchi fermentlar:", a:["Oksigenazalar","Reduktazalar","Transferazalar","Ligazalar"], c:0},
+  {q:"Uglevodlar va yog'larning parchalanishini amalga oshiruvchi fermentlar:", a:["Gidrolazalar","Ligazalar","Transferazalar","Oksigenazalar"], c:0},
+  {q:"Transaminaza qanday vazifani bajaradi?", a:["Aminoguruhni ko'chirib o'tkazadi","Uglevodlarni parchalaydi","Oksidlashni kataliz qiladi","Gidrolizni amalga oshiradi"], c:0},
+  {q:"Fermentlarning ta'sir mexanizmini qaysi nazariya to'g'ri tushuntiradi?", a:["Multiplet komplekslar nazariyasi","Qulfva kalit nazariyasi","Induktsion moslashuv nazariyasi","Sirt katalizis nazariyasi"], c:0},
+  {q:"Enzimodiagnostika nima?", a:["Qondagi enzimlar miqdoriga qarab tashxis qo'yish","Fermentlarni sintez qilish","Fermentlarni parchalash","Fermentlarni tozalash"], c:0},
+  {q:"Izofermentlar nima?", a:["Turli organlarda bir xil vazifani bajaruvchi fermentlar","Bir xil substratga ta'sir etuvchi fermentlar","Bir xil ferment molekulalari","Har xil substratga ta'sir etuvchi fermentlar"], c:0},
+  {q:"Fermentativ jarayonlarning o'ziga xos xususiyati (1):", a:["Reaksiyalarning juda yuqori tezlikda borishi","Past tezlikda borishi","Yuqori haroratda borishi","Past haroratda borishi"], c:0},
+  {q:"Fermentativ jarayonlarning o'ziga xos xususiyati (2):", a:["Nisbatan yumshoq sharoit","Qattiq sharoit","Yuqori harorat","Kislotali muhit"], c:0},
+  {q:"Fermentativ jarayonlarning o'ziga xos xususiyati (3):", a:["Yuqori o'ziga xoslik","Past o'ziga xoslik","Umumiy substrat","Universallik"], c:0},
+];
+
+let questions = [];
+let current = 0;
+let answers = {};
+let correctCount = 0;
+let wrongCount = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function shuffleOptions(q) {
+  const opts = q.a.map((text, i) => ({ text, correct: i === q.c }));
+  shuffle(opts);
+  return { q: q.q, a: opts.map(o => o.text), c: opts.findIndex(o => o.correct) };
+}
+
+function startQuiz() {
+  questions = allQuestions.map(q => shuffleOptions(q));
+  init();
+}
+
+function shuffleAndStart() {
+  questions = shuffle(allQuestions.map(q => shuffleOptions(q)));
+  document.getElementById('snote').textContent = '🔀 Savollar aralashtirildi!';
+  setTimeout(() => document.getElementById('snote').textContent = '', 2000);
+  init();
+}
+
+function restartQuiz() {
+  questions = allQuestions.map(q => shuffleOptions(q));
+  init();
+}
+
+function init() {
+  current = 0; answers = {}; correctCount = 0; wrongCount = 0;
+  document.getElementById('rscreen').style.display = 'none';
+  document.getElementById('qarea').style.display = 'block';
+  document.getElementById('s-total').textContent = questions.length;
+  updateStats();
+  renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('s-current').textContent = Object.keys(answers).length;
+  document.getElementById('s-correct').textContent = correctCount;
+  document.getElementById('s-wrong').textContent = wrongCount;
+  const pct = Math.round((Object.keys(answers).length / questions.length) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = Object.keys(answers).length + ' / ' + questions.length + ' savol bajarildi';
+}
+
+function renderQuestion() {
+  if (!questions.length) return;
+  const q = questions[current];
+  document.getElementById('qnum').textContent = 'Savol ' + (current + 1) + ' / ' + questions.length;
+  document.getElementById('qtext').textContent = q.q;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+
+  const answered = answers[current] !== undefined;
+
+  q.a.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    if (answered) {
+      if (i === q.c) div.classList.add('correct');
+      else if (i === answers[current] && i !== q.c) div.classList.add('wrong');
+    } else {
+      div.onclick = () => selectAnswer(i);
+    }
+    div.innerHTML = '<div class="option-letter">' + letters[i] + '</div><div class="option-text">' + opt + '</div>';
+    optsDiv.appendChild(div);
+  });
+
+  const fb = document.getElementById('feedback');
+  if (answered) {
+    fb.style.display = 'block';
+    if (answers[current] === q.c) {
+      fb.className = 'feedback correct';
+      fb.textContent = '✅ To\'g\'ri! ' + q.a[q.c];
+    } else {
+      fb.className = 'feedback wrong';
+      fb.textContent = '❌ Xato! To\'g\'ri javob: ' + q.a[q.c];
+    }
+  } else {
+    fb.style.display = 'none';
+  }
+
+  document.getElementById('prevBtn').style.display = current > 0 ? 'inline-block' : 'none';
+  const isLast = current === questions.length - 1;
+  document.getElementById('nextBtn').style.display = (answered && !isLast) ? 'inline-block' : 'none';
+  document.getElementById('finishBtn').style.display = (answered && isLast) ? 'inline-block' : 'none';
+}
+
+function selectAnswer(i) {
+  if (answers[current] !== undefined) return;
+  answers[current] = i;
+  const q = questions[current];
+  if (i === q.c) correctCount++; else wrongCount++;
+  updateStats();
+  renderQuestion();
+}
+
+function nextQ() { if (current < questions.length - 1) { current++; renderQuestion(); } }
+function prevQ() { if (current > 0) { current--; renderQuestion(); } }
+
+function showResults() {
+  document.getElementById('qarea').style.display = 'none';
+  const rscreen = document.getElementById('rscreen');
+  rscreen.style.display = 'block';
+  const total = questions.length;
+  const skipped = total - Object.keys(answers).length;
+  const pct = Math.round((correctCount / total) * 100);
+  document.getElementById('rscore').textContent = pct + '%';
+  document.getElementById('rcorrect').textContent = correctCount;
+  document.getElementById('rwrong').textContent = wrongCount;
+  document.getElementById('rskipped').textContent = skipped;
+  let label = pct >= 85 ? '🏆 Ajoyib natija!' : pct >= 70 ? '👍 Yaxshi! Davom eting.' : pct >= 50 ? '📚 O\'rtacha. Ko\'proq mashq kerak.' : '💪 Qayta o\'qing va urinib ko\'ring!';
+  document.getElementById('rlabel').textContent = label;
+}
+</script>
+</body>
+</html>
